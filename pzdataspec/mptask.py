@@ -1,6 +1,7 @@
 
 import multiprocessing
 import traceback
+import tempfile
 import cProfile
 import pstats
 import os
@@ -104,7 +105,7 @@ class _WorkerProcess:
         if not self.stopping:
             self.q.put((STOP, None))
         self.stopping = True
-    
+
     def join(self):
         if self.p:
             self.p.join()
@@ -138,7 +139,7 @@ class _WorkerProcess:
             dump_file = os.path.normpath(os.path.abspath(dump_file))
             pr.dump_stats(dump_file)
         self._send_message(TERMINATED)
-        
+
     def _job_loop(self):
         while True:
             try:
@@ -170,7 +171,7 @@ class _WorkerProcess:
                 _safe_call_method(self.worker, 'on_msg', arg)
         _safe_call_method(self.worker, 'cleanup')
 
-            
+
 class CoordinatorContext:
     def __init__(self, coordinator):
         self.coordinator = coordinator
@@ -341,7 +342,7 @@ class _CoordinatorProcess:
             if state in (TERMINATED, CRASH, INIT_FAILED):
                 _safe_call_method(self.coordinator, 'on_worker_stopped', worker_id)
                 self._join_worker(worker_id)
-            
+
             # dispatch next job or stop worker
             worker = self.workers[worker_id]
             if worker and not worker.stopping:
@@ -359,7 +360,7 @@ class _CoordinatorProcess:
                         self._stop_worker(worker_id)
                 elif self.context.auto_stop_worker:
                     self._stop_worker(worker_id)
-            
+
             status, msg, error = _safe_call_method(self.coordinator, 'update_status')
             if status and msg:
                 current_len = len(msg)
@@ -455,37 +456,56 @@ class DefaultCoordinator:
     def __init__(self, status=False):
         if status:
             self.status = status if isinstance(status, str) else 'job: {done}/{total} worker: {active}/{n}'
+        else:
+            self.status = None
 
     def init(self, context, tasks):
         self.tasks = list(tasks)
         self.n = context.coordinator.n
         self.active = context.coordinator.n
         self.total = len(self.tasks)
-        self.results = []
+        self.current = 0
+        self.done = 0
+        self.working_index = [None] * self.n
+        self.results = [None] * self.total
 
     def update_status(self):
         if self.status:
-            return self.status.format(done=len(self.results), total=self.total, active=self.active, n=self.n)
+            return self.status.format(done=self.done, total=self.total, active=self.active, n=self.n)
         return None
 
     def on_result(self, worker_id, job, result):
-        self.results.append(result)
+        idx = self.working_index[worker_id]
+        self.results[idx] = result
+        self.done += 1
 
     def on_worker_ready(self, worker_id):
-        if self.tasks:
-            return self.tasks.pop()
+        if self.current < self.total:
+            idx = self.current
+            self.working_index[worker_id] = idx
+            self.current += 1
+            return self.tasks[idx]
         self.active -= 1
         return None
-    
+
     def cleanup(self):
         return self.results
 
 class Task:
     def __init__(self, worker, coordinator=None, profile_path=''):
         self.worker = worker
-        self.coordinator = coordinator if coordinator is not None else DefaultCoordinator()
+        self.coordinator = coordinator
+        if coordinator in [None, True, False]:
+            self.coordinator = DefaultCoordinator(coordinator)
         self.profile_path = profile_path
+        if profile_path == True:
+            self.profile_path = tempfile.mkdtemp(prefix='pzmap2dzi_profile_')
         self._process = None
+
+    def post_process(self):
+        if self.profile_path:
+            stats = pstats.Stats(os.path.join(self.profile_path, 'total.prof'))
+            stats.strip_dirs().sort_stats('cumulative').print_stats(20)
 
     def run(self, tasks, num_workers=None):
         if num_workers is None:
@@ -493,7 +513,9 @@ class Task:
         if num_workers < 1:
             num_workers = 1
         process = _CoordinatorProcess(self.coordinator, self.worker, num_workers, self.profile_path)
-        return process.run(tasks, is_async=False)
+        result = process.run(tasks, is_async=False)
+        self.post_process()
+        return result
 
     def start(self, tasks, num_workers=None):
         if num_workers is None:
@@ -506,5 +528,21 @@ class Task:
 
     def wait(self):
         if self._process:
-            return self._process.wait()
+            result = self._process.wait()
+            self.post_process()
+            return result
         return None
+
+def _test_worker_func(x):
+    if x == 5:
+        raise JobFailedException('Job failed for input: {}'.format(x))
+    return x * 10
+
+def test():
+    tasks = list(range(10))
+    task = Task(_test_worker_func, True, True)
+    results = task.run(tasks, num_workers=4)
+    print('Results:', results)
+
+if __name__ == '__main__':
+    test()
