@@ -99,3 +99,20 @@
 ## Open Items / Risks
 - The provided sample may not exercise every animal serialization path; `map_animals.bin` is separate from the current chunk schema target, and chunk validation did not confirm an animal corpse genetics instance.
 - Survivor class (`class_id = 2`) remains partially modeled, matching the inherited limitation documented for 245.
+
+## 42.20.0 / World Version 249 Update
+
+### Source comparison
+- Compared the 42.19.0 (`world_version = 247`) and 42.20.0 (`world_version = 249`) save/load implementations.
+- `IsoGridSquare`, `ErosionData.Square`, and `IsoDeadBody` retain the same serialized layout.
+- `IsoThumpable` adds a `buildMaterials` Kahlua table under long-header bit `4398046511104` (bit 42), after `lastUpdateHours`.
+- `Thermoregulator` adds `thermalDuration` (`f4`) after `damageCounter`; load gates it with `worldVersion >= 249`.
+
+### Failure cause and fix
+- The missing `IsoThumpable.buildMaterials` payload left the stream positioned at the table data. Later square objects, dead bodies, or erosion categories then interpreted table bytes as class headers or category IDs.
+- `iso_object/18_thumpable.ksy` now consumes `build_materials` when bit 42 is set.
+- `iso_object/character_shared.ksy` models `thermal_duration` for world version 249 and later.
+
+### Verification
+- `data_spec\\build.bat 247` compiles the gated schema set successfully.
+- All seven chunks listed in `output/parsed/249_error.txt` parse successfully after the `build_materials` fix.

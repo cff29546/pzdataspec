@@ -387,6 +387,9 @@ types:
         type: f4
       - id: damage_counter
         type: f4
+      - id: thermal_duration
+        type: f4
+        if: world_version >= 249
       - id: num_nodes
         type: s4
       - id: nodes

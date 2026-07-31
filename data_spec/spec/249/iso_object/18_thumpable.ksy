@@ -71,6 +71,9 @@ seq:
   - id: last_update_hours
     type: f4
     if: (bit_header & 549755813888) != 0
+  - id: build_materials
+    type: common::ktable
+    if: (bit_header & 4398046511104) != 0
 instances:
   open:
     value: (bit_header & 1) != 0

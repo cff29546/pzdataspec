@@ -53,12 +53,18 @@ Use this skill to extract `.ksy` descriptions from decompiled Project Zomboid so
 - Verification is important and you need data to verify against. If you don't have data, ASK the developer working with you to play the game and generate some. A good save game for testing should include a variety kind of game objects (e.g. dead zombies, dead animals, player built structures, etc.). ASK explicitly for uncovered code paths.
 
 If verification data exists:
-- Compile `.ksy` with `data_spec/build.bat`.
-- Run parser scripts over provided samples and inspect failures.
-  - For binary files, use: `python data_spec/scripts/parse.py <spec_name> <bin_file> -o <output_path>`
-    - See `data_spec/scripts/test_chunks.bat` for example
-  - For sqlite3 db files, use: `python data_spec/scripts/parse_db.py <spec_name> <db_file> <table_name> -o <output_path> -d <data_field> [-a <param_fields>]`.
-    - See `data_spec/scripts/test_vehicles.bat` for example
+- To process an entire save, build the corresponding world version and then run the save test:
+  - `data_spec\build.bat <world_version>`
+  - `data_spec\test.bat "<save_folder>" c v p wd m vis`
+  - The selectors enable chunks (`c`), vehicles (`v`), players (`p`), world dictionary (`wd`), metadata (`m`), and visited data (`vis`); include only the components relevant to the test.
+- To test a single chunk through the packaged API, build the release artifacts and then run:
+  - `release.bat [world_version]`
+  - `python scripts\test_chunk.py "<chunk_file>" [-c <conf_file>] [-p <pz_root>] [-m <mod_root>] [-nm]`
+  - The chunk's save must contain `WorldDictionary.bin`. Configure the Project Zomboid root with `-p` or `PZ_ROOT` in the config file.
+- To process raw data directly, first run `data_spec\build.bat <world_version>`, then use the generated schemas in `output\spec`:
+  - Binary file: `python data_spec\scripts\parse.py <schema_name> "<binary_file>" [-p <root_param>]... [-o <output_file>]`
+  - SQLite blob field: `python data_spec\scripts\parse_db.py <schema_name> "<database_file>" <table_name> [-d <data_field>] [-p <root_param>]... [-o <output_file>] [-D <error_dump_dir>]`
+  - Repeat `-p` in constructor order. Parameters accept plain integers or strings and typed values such as `float:3.14`; for database rows, use `sql:<field_name>` to pass a column value to the schema.
 
 Recommended loop:
 1. Build target schema(s), ensuring they compile.
