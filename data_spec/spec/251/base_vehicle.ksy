@@ -169,6 +169,10 @@ types:
         type: f4
         if: has_tow == 1
 
+      - id: vehicle_towed_by_id
+        type: s4
+        if: world_version >= 250
+
       # Cruise/Regulator
       - id: regulator_speed
         type: f4
@@ -179,6 +183,9 @@ types:
       - id: previously_moved
         type: u1
         if: world_version >= 196
+      - id: attempted_key_drop
+        type: u1
+        if: world_version >= 251
 
       # Animals chunk (length-prefixed opaque block)
       - id: buffer_size

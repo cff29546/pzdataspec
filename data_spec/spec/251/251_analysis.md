@@ -116,3 +116,6 @@
 ### Verification
 - `data_spec\\build.bat 247` compiles the gated schema set successfully.
 - All seven chunks listed in `output/parsed/249_error.txt` parse successfully after the `build_materials` fix.
+
+## 42.22.0 / World Version 251
+- Added `vehicleTowedById` and `attemptedKeyDrop` fields to `BaseVehicle`.
