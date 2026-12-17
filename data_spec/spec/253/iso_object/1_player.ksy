@@ -51,8 +51,12 @@ seq:
   - id: auto_drink
     type: u1
     if: world_version >= 239
-  - id: extra_info_flags
+  - id: extra_info_flags_legacy
     type: u1
+    if: world_version < 253
+  - id: extra_info_flags
+    type: character_shared::character_cheats
+    if: world_version >= 253
   - id: has_saved_vehicle
     type: u1
   - id: saved_vehicle_x

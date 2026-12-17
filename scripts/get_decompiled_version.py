@@ -17,6 +17,20 @@ def core_version(core_java):
         return None
     with open(core_java, "r", encoding="utf-8") as f:
         source = f.read()
+
+    # 42.23.0-RC4
+    # GameVersion(int major, int minor, int patch, String suffix)
+    version_match = re.search(r'new GameVersion\((\d+), (\d+), (\d+), "([^"]*)"', source)
+    if version_match:
+        major = version_match.group(1)
+        minor = version_match.group(2)
+        patch = version_match.group(3)
+        suffix = version_match.group(4)
+        return f"{major}.{minor}.{patch}{suffix}"
+
+    # For version <= 42.22
+    # GameVersion(int major, int minor, String suffix)
+    # int buildVersion 
     version_match = re.search(r'new GameVersion\((\d+), (\d+), "([^"]*)"', source)
     if version_match:
         major = version_match.group(1)

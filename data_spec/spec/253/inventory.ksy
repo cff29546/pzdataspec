@@ -180,6 +180,9 @@ types:
       - id: extra
         type: item_extra(context, world_version)
         if: (flags & 0x40) != 0
+    instances:
+      use_custom_color:
+        value: (flags & 0x02) != 0
 
   item_extra:
     params:

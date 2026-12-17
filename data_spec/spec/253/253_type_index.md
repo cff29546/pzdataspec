@@ -1,4 +1,4 @@
-# 247 Type Index (Complete)
+# 253 Type Index (Complete)
 
 | Source type / method | Source location | KSY type / field | KSY file | Resolved | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -32,3 +32,6 @@
 | `zombie.characters.animals.IsoAnimal#save(ByteBuffer,boolean,boolean)` | `output/decompiled/42.19.0_247/zombie/characters/animals/IsoAnimal.java` | `animal::animal` | `data_spec/spec/247/animal.ksy` | Yes | Writes trailing `pet_timer`, `is_wild`, then 247 `online_id` |
 | `zombie.characters.animals.IsoAnimal#load(ByteBuffer,int,boolean)` | `output/decompiled/42.19.0_247/zombie/characters/animals/IsoAnimal.java` | `animal::animal.pet_timer`, `animal::animal.is_wild`, `animal::animal.online_id` | `data_spec/spec/247/animal.ksy` | Yes | Reads `pet_timer` (`>=236`), `is_wild` (`>=245`), and `online_id` (`>=247`) |
 | `zombie.iso.objects.IsoThumpable#load/save` | `output/decompiled/42.20.0_249/zombie/iso/objects/IsoThumpable.java` | `thumpable.build_materials` | `data_spec/spec/247/iso_object/18_thumpable.ksy` | Yes | Bit `4398046511104` guards the 42.20 `buildMaterials` Kahlua table |
+| `zombie.characters.IsoPlayer#load(ByteBuffer,int,boolean)` | `output/decompiled/42.23.0-RC4_253/zombie/characters/IsoPlayer.java` | `player.extra_info_flags_legacy`, `player.extra_info_flags` | `data_spec/spec/253/iso_object/1_player.ksy` | Yes | Legacy u1 below 253; count-plus-ordinal list via `PlayerCheats.load` at 253+ |
+| `zombie.characters.PlayerCheats#load/save(ByteBuffer,int,boolean)` | `output/decompiled/42.23.0-RC4_253/zombie/characters/PlayerCheats.java` | `character_shared::character_cheats` | `data_spec/spec/253/iso_object/character_shared.ksy` | Yes | s4 count plus repeated u1 enum ordinal |
+| `zombie.inventory.InventoryItem#load(ByteBuffer,int)` | `output/decompiled/42.23.0-RC4_253/zombie/inventory/InventoryItem.java` | `item_base.custom_color_marker` | `data_spec/spec/253/inventory.ksy` | Yes | Header flag 2 marks custom color at world version 252+; no extra byte is read by this branch |

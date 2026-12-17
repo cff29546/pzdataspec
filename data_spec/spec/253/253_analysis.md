@@ -1,4 +1,4 @@
-# 247 Analysis (Complete)
+# 253 Analysis (Complete)
 
 ## Scope
 - Target format: Build 42.19.0 (`world_version = 247`)
@@ -119,3 +119,21 @@
 
 ## 42.22.0 / World Version 251
 - Added `vehicleTowedById` and `attemptedKeyDrop` fields to `BaseVehicle`.
+
+## 42.23.0-RC4 / World Version 253
+
+### Source comparison
+- Compared `42.22.0_251` with `42.23.0-RC4_253` save/load implementations.
+- `IsoPlayer.load` replaces the old one-byte extra-info field with `PlayerCheats.load(input, IsoWorld.getWorldVersion(), false)` only at `worldVersion >= 253`; older saves consume one legacy byte.
+- `InventoryItem.load/save` uses header flag 2 as an item custom-color marker at `worldVersion >= 252`. This adds no additional bytes at flag 2 in the 252+ base item header.
+
+### Changed schema fields
+- `data_spec/spec/253/iso_object/1_player.ksy`
+  - `extra_info_flags_legacy: u1` at `worldVersion < 253`
+  - `extra_info_flags: character_shared::character_cheats` at `worldVersion >= 253`
+- `data_spec/spec/253/inventory.ksy`
+  - `item_base.use_custom_color` is derived from base header flag 2
+
+### Verification status
+- Source-layout update is complete.
+- Verification against 253 save binaries remains required because no 253-specific sample is identified in the current workspace.
